@@ -131,3 +131,4 @@ mauribac/
 ## Licence
 
 Ministère de l'Éducation Nationale de Mauritanie
+# bac
