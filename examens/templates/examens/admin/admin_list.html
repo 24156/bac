@@ -1,0 +1,95 @@
+{% extends 'examens/base.html' %}
+{% load static %}
+
+{% block title %}Administrateurs - Gestion{% endblock %}
+
+{% block content %}
+<section class="page-header bg-dark py-4">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="text-white fw-bold mb-0"><i class="bi bi-people-fill me-2"></i>Administrateurs</h2>
+                <p class="text-light opacity-75 mb-0">Gérer les comptes administrateurs</p>
+            </div>
+            <a href="{% url 'examens_admin:admin_create' %}" class="btn btn-warning">
+                <i class="bi bi-person-plus me-2"></i>Nouvel admin
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Email</th>
+                                <th>Statut</th>
+                                <th>Superuser</th>
+                                <th>Dernière connexion</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for admin in admins %}
+                            <tr>
+                                <td class="fw-semibold">{{ admin.username }}</td>
+                                <td>{{ admin.email|default:'-' }}</td>
+                                <td>
+                                    {% if admin.is_active %}
+                                        <span class="badge bg-success">Actif</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactif</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if admin.is_superuser %}
+                                        <i class="bi bi-check-circle text-success"></i>
+                                    {% else %}
+                                        <i class="bi bi-dash-circle text-muted"></i>
+                                    {% endif %}
+                                </td>
+                                <td>{{ admin.last_login|date:'d/m/Y H:i'|default:'Jamais' }}</td>
+                                <td>
+                                    {% if admin != request.user %}
+                                    <button class="btn btn-sm btn-outline-{% if admin.is_active %}danger{% else %}success{% endif %}"
+                                            onclick="toggleAdmin({{ admin.id }})">
+                                        <i class="bi bi-{% if admin.is_active %}pause{% else %}play{% endif %}"></i>
+                                        {% if admin.is_active %}Désactiver{% else %}Activer{% endif %}
+                                    </button>
+                                    {% else %}
+                                    <span class="text-muted small">Vous</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleAdmin(id) {
+    if (confirm('Confirmer la modification du statut ?')) {
+        fetch(`/gestion/admins/${id}/toggle/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+            }
+        }).then(r => r.json()).then(data => {
+            if (data.error) alert(data.error);
+            else location.reload();
+        });
+    }
+}
+</script>
+{% endblock %}

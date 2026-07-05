@@ -1,0 +1,40 @@
+{% extends 'examens/base.html' %}
+{% load static %}
+
+{% block title %}Supprimer - {{ session.nom }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body text-center p-5">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3"></i>
+                        <h4 class="fw-bold">Confirmer la suppression</h4>
+                        <p class="text-muted">
+                            Êtes-vous sûr de vouloir supprimer la session 
+                            <strong>{{ session.nom }} ({{ session.annee }})</strong> ?
+                        </p>
+                        <p class="text-danger">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Cette action supprimera également tous les candidats associés.
+                        </p>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="d-flex gap-2 justify-content-center">
+                                <a href="{% url 'examens_admin:sessions' %}" class="btn btn-secondary btn-lg">
+                                    <i class="bi bi-x-circle me-2"></i>Annuler
+                                </a>
+                                <button type="submit" class="btn btn-danger btn-lg">
+                                    <i class="bi bi-trash me-2"></i>Supprimer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

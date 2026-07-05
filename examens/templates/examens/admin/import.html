@@ -1,0 +1,78 @@
+{% extends 'examens/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Import Excel - Administration{% endblock %}
+
+{% block content %}
+<section class="page-header bg-dark py-4">
+    <div class="container">
+        <h2 class="text-white fw-bold mb-0">
+            <i class="bi bi-upload me-2"></i>Import Excel
+        </h2>
+        <p class="text-light opacity-75 mb-0">Importer les résultats depuis un fichier Excel</p>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3">Formulaire d'import</h5>
+                        <form method="post" enctype="multipart/form-data" id="importForm">
+                            {% csrf_token %}
+                            {{ form|crispy }}
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>Processus en 2 étapes :</strong>
+                                <ol class="mb-0 mt-1">
+                                    <li>Cliquez sur <strong>Prévisualiser</strong> pour voir la détection des colonnes</li>
+                                    <li>Vérifiez et confirmez l'import</li>
+                                </ol>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <button type="submit" name="action" value="preview" class="btn btn-primary btn-lg w-100">
+                                        <i class="bi bi-eye me-2"></i>Prévisualiser
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 bg-light">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Instructions</h5>
+                        <ul class="small text-muted list-unstyled">
+                            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Format .xlsx uniquement</li>
+                            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Taille max : 50 Mo</li>
+                            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Colonnes détectées automatiquement</li>
+                            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Jusqu'à 500 000 lignes</li>
+                            <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Codage UTF-8</li>
+                        </ul>
+                        <hr>
+                        <h6 class="fw-bold">Colonnes reconnues :</h6>
+                        <ul class="small text-muted list-unstyled">
+                            <li><strong>Numéro candidat</strong> *</li>
+                            <li><strong>Nom</strong> *</li>
+                            <li><strong>Prénom</strong> *</li>
+                            <li>Date de naissance</li>
+                            <li>Wilaya, Moughataa</li>
+                            <li>Établissement</li>
+                            <li>Série, Centre</li>
+                            <li>Moyenne, Mention</li>
+                            <li>Décision, Classement</li>
+                            <li>Sexe, Observations</li>
+                        </ul>
+                        <p class="small text-muted mb-0">* Colonnes obligatoires</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'examens/base.html' %}
+{% load static %}
+{% load exam_tags %}
+
+{% block title %}Prévisualisation - Import{% endblock %}
+
+{% block content %}
+<section class="page-header bg-dark py-4">
+    <div class="container">
+        <h2 class="text-white fw-bold mb-0">
+            <i class="bi bi-eye me-2"></i>Prévisualisation des données
+        </h2>
+        <p class="text-light opacity-75 mb-0">Vérifiez la détection des colonnes avant d'importer</p>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-primary text-white text-center p-3">
+                    <i class="bi bi-table display-5"></i>
+                    <h3 class="fw-bold mt-2">{{ total_lignes }}</h3>
+                    <small>Lignes détectées</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-success text-white text-center p-3">
+                    <i class="bi bi-columns-gap display-5"></i>
+                    <h3 class="fw-bold mt-2">{{ total_colonnes }}</h3>
+                    <small>Colonnes trouvées</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-info text-white text-center p-3">
+                    <i class="bi bi-check-circle display-5"></i>
+                    <h3 class="fw-bold mt-2">{{ colonnes_reconnues|length }}</h3>
+                    <small>Colonnes reconnues</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-warning text-dark text-center p-3">
+                    <i class="bi bi-question-circle display-5"></i>
+                    <h3 class="fw-bold mt-2">{{ colonnes_non_reconnues|length }}</h3>
+                    <small>Non reconnues</small>
+                </div>
+            </div>
+        </div>
+
+        {% if colonnes_non_reconnues %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Colonnes non reconnues :</strong>
+            {% for c in colonnes_non_reconnues %}
+                <span class="badge bg-warning text-dark me-1">{{ c }}</span>
+            {% endfor %}
+            <br><small>Ces colonnes ne seront pas importées. Vérifiez les noms de colonnes.</small>
+        </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-diagram-3 me-2"></i>Correspondance des colonnes
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Colonne dans le fichier</th>
+                                <th>Champ reconnu</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entete, champ in colonnes.items %}
+                            <tr class="{% if entete in colonnes_non_reconnues %}table-warning{% else %}table-success{% endif %}">
+                                <td class="fw-semibold">{{ entete }}</td>
+                                <td>
+                                    {% if entete in colonnes_non_reconnues %}
+                                        <span class="text-muted">Non reconnue</span>
+                                    {% else %}
+                                        <span class="fw-bold text-primary">{{ champ }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if entete in colonnes_non_reconnues %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-x-circle me-1"></i>Non reconnue
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Reconnue
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-table me-2"></i>Aperçu des données
+                    <small class="text-muted">({{ data|length }} premières lignes sur {{ total_lignes }})</small>
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div style="max-height: 500px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 10;">
+                            <tr>
+                                <th>#</th>
+                                {% for entete in entetes %}
+                                <th>
+                                    {{ entete }}
+                                    {% if entete in colonnes and entete not in colonnes_non_reconnues %}
+                                        <small class="d-block text-info" style="font-size: 10px;">
+                                            → {{ colonnes|get_item:entete }}
+                                        </small>
+                                    {% endif %}
+                                </th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in data %}
+                            <tr>
+                                <td class="text-muted">{{ forloop.counter }}</td>
+                                {% for entete in entetes %}
+                                <td class="small">{{ row|get_item:entete }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="{{ entetes|length|add:1 }}" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox display-4"></i>
+                                    <p class="mt-2">Aucune donnée dans le fichier</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'examens_admin:import' %}" class="btn btn-lg btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Retour
+            </a>
+            <form method="post" action="{% url 'examens_admin:import' %}" onsubmit="return confirm('Confirmer l\'import de {{ total_lignes }} candidats ?')">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="confirm">
+                <button type="submit" class="btn btn-lg btn-success">
+                    <i class="bi bi-check-circle me-2"></i>Confirmer l'import
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

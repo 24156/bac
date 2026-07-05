@@ -1,0 +1,12 @@
+venv/
+.env
+*.pyc
+__pycache__/
+db.sqlite3
+media/candidats/qrcodes/*
+media/imports/*
+media/sauvegardes/*
+!media/**/.gitkeep
+staticfiles/
+.DS_Store
+*.log

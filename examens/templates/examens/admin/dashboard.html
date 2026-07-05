@@ -1,0 +1,160 @@
+{% extends 'examens/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Administration{% endblock %}
+
+{% block content %}
+<section class="page-header bg-dark py-4">
+    <div class="container">
+        <h2 class="text-white fw-bold mb-0">
+            <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+        </h2>
+        <p class="text-light opacity-75 mb-0">Administration de MauriBac</p>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-primary text-white h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-collection display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ total_sessions }}</h3>
+                        <p class="mb-0 opacity-75">Sessions</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center p-2">
+                        <a href="{% url 'examens_admin:sessions' %}" class="text-white text-decoration-none small">
+                            Gérer <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-success text-white h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-people display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ total_candidats }}</h3>
+                        <p class="mb-0 opacity-75">Candidats</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center p-2">
+                        <span class="text-white-50 small">Total enregistré</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-warning text-dark h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-trophy display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ total_admis }}</h3>
+                        <p class="mb-0 opacity-75">Admis</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center p-2">
+                        <span class="text-dark-50 small">Taux: {% if total_candidats %}{{ total_admis|floatformat:1 }}{% else %}0{% endif %}%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-info text-white h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-arrow-up-circle display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ total_imports }}</h3>
+                        <p class="mb-0 opacity-75">Imports</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-center p-2">
+                        <a href="{% url 'examens_admin:import_history' %}" class="text-white text-decoration-none small">
+                            Voir <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-collection me-2"></i>Sessions récentes</h5>
+                        <a href="{% url 'examens_admin:sessions' %}" class="btn btn-sm btn-primary">Voir tout</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for s in sessions %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 fw-semibold">{{ s.nom }}</h6>
+                                    <small class="text-muted">{{ s.get_type_examen_display }} - {{ s.annee }}</small>
+                                </div>
+                                <span class="badge bg-{% if s.statut == 'PUBLISHED' %}success{% else %}secondary{% endif %} rounded-pill">
+                                    {{ s.nb_candidats }} candidats
+                                </span>
+                            </div>
+                            {% empty %}
+                            <div class="list-group-item text-center py-4 text-muted">
+                                Aucune session
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Derniers imports</h5>
+                        <a href="{% url 'examens_admin:import_history' %}" class="btn btn-sm btn-primary">Voir tout</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for imp in imports_recents %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold small">{{ imp.session }}</h6>
+                                        <small class="text-muted">{{ imp.date_import|date:'d/m/Y H:i' }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-{% if imp.status == 'SUCCESS' %}success{% else %}danger{% endif %} mb-1">
+                                            {{ imp.get_status_display }}
+                                        </span>
+                                        <small class="d-block text-muted">{{ imp.lignes_importees }} lignes</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="list-group-item text-center py-4 text-muted">
+                                Aucun import
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-gear me-2"></i>Actions rapides</h5>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{% url 'examens_admin:session_create' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i>Nouvelle session
+                            </a>
+                            <a href="{% url 'examens_admin:import' %}" class="btn btn-success">
+                                <i class="bi bi-upload me-1"></i>Import Excel
+                            </a>
+                            <a href="{% url 'examens_admin:backup' %}" class="btn btn-warning">
+                                <i class="bi bi-download me-1"></i>Sauvegarde
+                            </a>
+                            <a href="/admin/" class="btn btn-dark" target="_blank">
+                                <i class="bi bi-shield-lock me-1"></i>Admin Django
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

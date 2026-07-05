@@ -1,0 +1,142 @@
+{% extends 'examens/base.html' %}
+{% load static %}
+{% load exam_tags %}
+
+{% block title %}Statistiques - MauriBac{% endblock %}
+
+{% block content %}
+<section class="page-header bg-primary py-4">
+    <div class="container">
+        <h2 class="text-white fw-bold mb-0">
+            <i class="bi bi-graph-up me-2"></i>Statistiques
+        </h2>
+        <p class="text-light opacity-75 mb-0">Analyse des résultats des examens</p>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="mb-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Session</label>
+                    <select name="session" class="form-select" onchange="this.form.submit()">
+                        <option value="">Toutes les sessions</option>
+                        {% for s in sessions %}
+                        <option value="{{ s.id }}" {% if session_id|add:'0' == s.id %}selected{% endif %}>
+                            {{ s.nom }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-primary text-white">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-people display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ total }}</h3>
+                        <p class="mb-0 opacity-75">Total candidats</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-success text-white">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-trophy display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ admis }}</h3>
+                        <p class="mb-0 opacity-75">Admis</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-danger text-white">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-x-circle display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ ajournes }}</h3>
+                        <p class="mb-0 opacity-75">Ajournés</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card border-0 shadow-sm bg-warning text-dark">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-pie-chart display-5"></i>
+                        <h3 class="fw-bold mt-2">{{ taux }}%</h3>
+                        <p class="mb-0 opacity-75">Taux réussite</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart me-2"></i>Répartition par Wilaya</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="wilayaChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart me-2"></i>Répartition par Décision</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="decisionChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart me-2"></i>Répartition par Série</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="serieChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart me-2"></i>Répartition par Mention</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="mentionChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-trophy me-2"></i>Top Établissements</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="etablissementChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'examens/js/stats.js' %}"></script>
+<script>
+    const statsData = {
+        wilaya: {{ wilaya_stats|safe }},
+        decision: {{ decision_stats|safe }},
+        serie: {{ serie_stats|safe }},
+        mention: {{ mention_stats|safe }},
+        etablissement: {{ top_etablissements|safe }},
+    };
+    initCharts(statsData);
+</script>
+{% endblock %}
